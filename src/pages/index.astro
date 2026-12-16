@@ -1,5 +1,6 @@
 ---
 import maps from '../data/maps.json';
+import network from '../data/network.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MapCard from '../components/MapCard.astro';
 import { mapStates, mapYear, formatNumber } from '../lib/maps.js';
@@ -21,7 +22,7 @@ const schema = {
   name: SITE_NAME,
   description: SITE_DESCRIPTION,
   url: `${SITE_URL}/`,
-  isPartOf: { '@type': 'WebSite', name: 'Vintage Maps Network', url: 'https://vintagemaps.pages.dev' },
+  isPartOf: { '@type': 'WebSite', name: 'Vintage Maps Network', url: network.hub.url },
   about: {
     '@type': 'Thing',
     name: 'American Civil War military maps',

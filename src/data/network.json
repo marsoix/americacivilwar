@@ -1,14 +1,14 @@
 {
   "hub": {
     "name": "Vintage Maps Archive",
-    "url": "https://vintagemaps.pages.dev",
+    "url": "https://vintagemaps.online",
     "tagline": "A growing network of specialist archives for historical military cartography."
   },
   "sites": [
     {
       "name": "Civil War Military Maps",
       "period": "1861-1865",
-      "url": "https://civil-war-military-maps.pages.dev",
+      "url": "https://americacivilwar.vintagemaps.online",
       "status": "live"
     },
     {

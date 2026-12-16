@@ -3,6 +3,7 @@ import network from '../data/network.json';
 import { SITE_SHORT_NAME } from '../config.js';
 
 const liveSites = network.sites.filter((site) => site.status === 'live');
+const hubHost = new URL(network.hub.url).host;
 ---
 
 <header class="site-header">
@@ -11,6 +12,7 @@ const liveSites = network.sites.filter((site) => site.status === 'live');
       <a class="network-link" href={network.hub.url} rel="noopener">
         <span class="network-link__mark" aria-hidden="true">✦</span>
         Vintage Maps Network
+        <span class="network-link__domain">{hubHost}</span>
         <span class="network-link__count">{network.sites.length} archives</span>
       </a>
       <p class="topbar__note">Library of Congress · Geography &amp; Map Division</p>

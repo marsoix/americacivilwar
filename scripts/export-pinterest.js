@@ -5,8 +5,8 @@
  * Usage:
  *   node scripts/export-pinterest.js
  *
- * Configure the deployed origin with SITE_URL (defaults to the .pages.dev URL):
- *   SITE_URL=https://civil-war-military-maps.pages.dev node scripts/export-pinterest.js
+ * Configure the deployed origin with SITE_URL (defaults to the production domain):
+ *   SITE_URL=https://americacivilwar.vintagemaps.online node scripts/export-pinterest.js
  *
  * Output: pinterest-exports/*.csv, 200 rows maximum per file.
  */
@@ -20,7 +20,7 @@ const MAPS_FILE = path.join(ROOT, 'src', 'data', 'maps.json');
 const OUT_DIR = path.join(ROOT, 'pinterest-exports');
 
 /** Change this constant (or set SITE_URL) when the site moves to a custom domain. */
-const SITE_URL = process.env.SITE_URL || 'https://civil-war-military-maps.pages.dev';
+const SITE_URL = process.env.SITE_URL || 'https://americacivilwar.vintagemaps.online';
 const BOARD = process.env.PINTEREST_BOARD || 'Civil War Military Maps';
 const ROWS_PER_FILE = 200;
 const MAX_TITLE = 100;

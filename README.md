@@ -1,21 +1,22 @@
 # Civil War Military Maps Archive
 
 A static, editorial archive of American Civil War military maps (1861-1865)
-digitized by the Library of Congress. Built with Astro and designed for free
-hosting on Cloudflare Pages at `*.pages.dev`.
+drawn from open digitizations by the Library of Congress, Wikimedia Commons,
+and the Internet Archive. Built with Astro and deployed on Cloudflare Pages at
+`https://americacivilwar.vintagemaps.online`.
 
 ## Stack
 
 - [Astro](https://astro.build/) static site generation (no client framework)
 - Plain CSS with a paper-and-ink archival design system
 - Vanilla client-side search and filters
-- Node scripts for the LOC ingest and Pinterest CSV export
+- Node scripts for the multi-source map ingest and Pinterest CSV export
 
 ## Commands
 
 ```bash
 npm install
-npm run ingest       # fetch LOC maps -> src/data/maps.json + used-ids.json
+npm run ingest       # fetch maps (LOC + Commons + IA) -> src/data/maps.json + used-ids.json
 npm run dev          # local dev server
 npm run build        # static build -> dist/
 npm run preview      # preview the production build
@@ -98,9 +99,12 @@ Link`. The board is `Civil War Military Maps`; links point at the map page using
 the configurable `SITE_URL`:
 
 ```powershell
-$env:SITE_URL="https://civil-war-military-maps.pages.dev"
+$env:SITE_URL="https://americacivilwar.vintagemaps.online"
 npm run pinterest
 ```
+
+The default is already `https://americacivilwar.vintagemaps.online`; set
+`SITE_URL` only to export for another origin (for example a preview alias).
 
 ## Deployment (Cloudflare Pages)
 
@@ -111,10 +115,13 @@ npm run pinterest
    - Build command: `npm run build`
    - Build output directory: `dist`
    - Node version: 22.23.4 or newer (`NODE_VERSION=22.23.4`)
-4. Deploy. The default URL is `https://civil-war-military-maps.pages.dev`.
-5. For a custom domain, set `SITE_URL` in the build environment so canonical
-   URLs, Open Graph tags, the sitemap, robots.txt, and Pinterest links all follow
-   the new origin.
+4. Deploy. The production URL is `https://americacivilwar.vintagemaps.online`
+   (the `*.pages.dev` address stays available as a preview alias).
+5. In Cloudflare Pages, add `americacivilwar.vintagemaps.online` under
+   **Custom domains** and create the matching DNS record in the
+   `vintagemaps.online` zone. Set `SITE_URL` in the build environment so
+   canonical URLs, Open Graph tags, the sitemap, robots.txt, and Pinterest links
+   all follow the production origin.
 
 No server, database, or paid add-on is required: the site is fully static.
 

@@ -2,7 +2,7 @@
  * Central site configuration.
  * Override the deployed origin at build time with SITE_URL when needed.
  */
-export const SITE_URL = process.env.SITE_URL || 'https://civil-war-military-maps.pages.dev';
+export const SITE_URL = process.env.SITE_URL || 'https://americacivilwar.vintagemaps.online';
 export const SITE_NAME = 'Civil War Military Maps Archive';
 export const SITE_SHORT_NAME = 'Civil War Military Maps';
 export const SITE_TAGLINE = 'A digital archive of American Civil War military maps, 1861-1865';

@@ -62,7 +62,7 @@ const IA_CONCURRENCY = Number(process.env.IA_CONCURRENCY) || 6;
 const IA_DELAY_MS = Number(process.env.IA_DELAY_MS ?? 40);
 
 const USER_AGENT =
-  'CivilWarMapsArchive/1.0 (+https://civil-war-military-maps.pages.dev; historical map research archive; node)';
+  'CivilWarMapsArchive/1.0 (+https://americacivilwar.vintagemaps.online; historical map research archive; node)';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

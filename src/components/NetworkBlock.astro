@@ -3,6 +3,8 @@ import network from '../data/network.json';
 import { SITE_URL } from '../config.js';
 
 const isCurrent = (site) => site.url === SITE_URL;
+const hubHost = new URL(network.hub.url).host;
+const currentHost = new URL(SITE_URL).host;
 ---
 
 <section class="network-block" aria-labelledby="network-heading">
@@ -10,9 +12,13 @@ const isCurrent = (site) => site.url === SITE_URL;
     <p class="eyebrow">The wider collection</p>
     <h2 id="network-heading">Vintage Maps Network</h2>
     <p class="network-block__lede">{network.hub.tagline}</p>
-    <a class="text-link" href={network.hub.url} rel="noopener">
-      Visit the central archive <span aria-hidden="true">↗</span>
-    </a>
+    <nav class="domain-nav" aria-label="Switch between this archive and the main hub">
+      <span class="domain-nav__current">{currentHost}</span>
+      <span class="domain-nav__arrow" aria-hidden="true">→</span>
+      <a class="domain-nav__hub" href={network.hub.url} rel="noopener">
+        {hubHost} <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
   </div>
 
   <ul class="network-list">
