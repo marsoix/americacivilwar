@@ -141,18 +141,54 @@ export function fallbackImage(map) {
 }
 
 /** Related maps: same campaign first, then shared states, then same year. */
-export function relatedMaps(map, all, limit = 8) {
-  const mapStateSet = new Set(mapStates(map));
-  const mapYearValue = mapYear(map);
+let relatedIndex = null;
 
-  return all
+function buildRelatedIndex(all) {
+  const byCampaign = new Map();
+  const byState = new Map();
+  const byYear = new Map();
+  const byLocation = new Map();
+  const add = (target, key, map) => {
+    const normalized = String(key || '').toLowerCase();
+    if (!normalized) return;
+    let list = target.get(normalized);
+    if (!list) target.set(normalized, (list = []));
+    list.push(map);
+  };
+  for (const map of all) {
+    add(byCampaign, map.theater_or_campaign, map);
+    for (const state of mapStates(map)) add(byState, state, map);
+    const year = mapYear(map);
+    if (year !== 'Undated') add(byYear, year, map);
+    add(byLocation, map.location, map);
+  }
+  return { byCampaign, byState, byYear, byLocation };
+}
+
+export function relatedMaps(map, all, limit = 8) {
+  if (!relatedIndex || relatedIndex.all !== all) {
+    relatedIndex = { all, data: buildRelatedIndex(all) };
+  }
+  const { byCampaign, byState, byYear, byLocation } = relatedIndex.data;
+
+  const pool = new Set();
+  const collect = (target, key) => {
+    for (const candidate of target.get(String(key || '').toLowerCase()) || []) pool.add(candidate);
+  };
+  collect(byCampaign, map.theater_or_campaign);
+  for (const state of mapStates(map)) collect(byState, state);
+  const year = mapYear(map);
+  if (year !== 'Undated') collect(byYear, year);
+  collect(byLocation, map.location);
+
+  const stateSet = new Set(mapStates(map));
+  return [...pool]
     .filter((candidate) => candidate.id !== map.id)
     .map((candidate) => {
       let score = 0;
       if (candidate.theater_or_campaign === map.theater_or_campaign) score += 6;
-      const sharedStates = mapStates(candidate).filter((state) => mapStateSet.has(state));
-      score += sharedStates.length * 3;
-      if (mapYearValue !== 'Undated' && mapYear(candidate) === mapYearValue) score += 2;
+      score += mapStates(candidate).filter((state) => stateSet.has(state)).length * 3;
+      if (year !== 'Undated' && mapYear(candidate) === year) score += 2;
       if (candidate.location === map.location) score += 1;
       return { candidate, score };
     })

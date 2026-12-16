@@ -107,8 +107,7 @@ function titleCase(value) {
 }
 
 function stripHtml(value) {
-  return String(value || {})
-    .toString()
+  return String(value ?? '')
     .replace(/<ref[^>]*\/?>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\{\{[^{}]*\}\}/g, ' ')
@@ -150,12 +149,12 @@ function collectYears(...texts) {
 
 /** Prefer 1861-1865; collapse ranges; ignore modern (upload) years. */
 function pickDate(years, { preferCivilWar = true } = {}) {
-  const civil = years.filter((y) => y >= 1861 && y <= 1865);
+  const civil = years.filter((y) => y >= 1861 && y <= 1865).sort((a, b) => a - b);
   if (preferCivilWar && civil.length > 1) {
     return civil[0] === civil[civil.length - 1] ? String(civil[0]) : `${civil[0]}-${civil[civil.length - 1]}`;
   }
   if (preferCivilWar && civil.length === 1) return String(civil[0]);
-  const historic = years.filter((y) => y < 2000);
+  const historic = years.filter((y) => y < 2000).sort((a, b) => a - b);
   if (historic.length) return String(historic[0]);
   return 'Undated';
 }
@@ -253,6 +252,7 @@ function createIngest(maxMaps) {
     records,
     stats,
     isFull: () => records.length >= maxMaps,
+    hasId: (id) => seenIds.has(id),
     add(record, source) {
       const bucket = stats[source];
       bucket.fetched += 1;
@@ -668,6 +668,10 @@ async function fetchCommons(ingest) {
 /* ------------------------------------------------------------------ */
 
 const IA_TEXT_PAGE_TITLE = /^\s*\(\s*(text|index|title|covers|cover|contents|list|frontispiece|back|pictorial title)/i;
+/** IA mirrors of Library of Congress scans, e.g. loc-civil-war-maps-99439201-... */
+const IA_LOC_MIRROR_PREFIX = /^loc-civil-war-maps-/i;
+/** Suffix IA adds to LOC scan titles: "(1861, Library of Congress)". */
+const IA_LOC_SUFFIX = /\((18\d\d|19\d\d),\s*Library of Congress\)\s*$/i;
 const IA_STRONG_CW =
   /\b(u\.s\. civil war|american civil war|civil war|war of the rebellion|confederat|union army|army of the potomac|shenandoah|appomattox|antietam|gettysburg|vicksburg|chickamauga|chancellorsville|fredericksburg|petersburg|bull run|manassas|shiloh|franklin|nashville|fort fisher|mobile bay|seat of war|186[1-5])/i;
 const IA_OTHER_WARS =
@@ -675,6 +679,7 @@ const IA_OTHER_WARS =
 
 function iaTitle(doc) {
   return String(doc.title || doc.identifier || 'Untitled Civil War map item')
+    .replace(IA_LOC_SUFFIX, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
@@ -690,9 +695,18 @@ function iaHaystack(doc) {
     .replace(/\s{2,}/g, ' ');
 }
 
-function iaRecord(doc) {
+function iaRecord(doc, ingest) {
   const title = iaTitle(doc);
   if (IA_TEXT_PAGE_TITLE.test(title)) return null; // atlas text pages, index pages, covers
+
+  // IA mirrors LOC scans under "loc-civil-war-maps-<LOC id>-..." identifiers:
+  // skip the ones whose LOC item is already in this ingest.
+  const identifier = String(doc.identifier || '');
+  if (IA_LOC_MIRROR_PREFIX.test(identifier)) {
+    const embedded = identifier.replace(/^loc-civil-war-maps-/, '').split('-')[0];
+    if (ingest && ingest.hasId(embedded)) return null;
+  }
+
   const haystack = iaHaystack(doc);
   if (!IA_STRONG_CW.test(haystack)) return null;
   if (IA_OTHER_WARS.test(haystack) && !IA_STRONG_CW.test(String(doc.subject || '') + ' ' + title)) return null;
@@ -786,7 +800,7 @@ async function fetchIa(ingest) {
     numFound = result.numFound;
     let kept = 0;
     for (const doc of result.docs) {
-      const record = iaRecord(doc);
+      const record = iaRecord(doc, ingest);
       if (!record) {
         ingest.stats.ia.filtered += 1;
         continue;

@@ -10,7 +10,7 @@
  *
  * Output: pinterest-exports/*.csv, 200 rows maximum per file.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinImage, truncate } from '../src/lib/maps.js';
@@ -47,6 +47,7 @@ async function main() {
   const maps = JSON.parse(await readFile(MAPS_FILE, 'utf8'));
   if (!maps.length) throw new Error('src/data/maps.json is empty - run npm run ingest first.');
 
+  await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
 
   const files = [];
