@@ -1,0 +1,178 @@
+---
+import maps from '../../data/maps.json';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MapCard from '../../components/MapCard.astro';
+import {
+  relatedMaps,
+  mapYear,
+  mapStates,
+  truncate,
+  fallbackImage,
+  displayImage,
+  pinImage,
+  sourceLabel,
+  SOURCE_HOME,
+} from '../../lib/maps.js';
+import { SITE_NAME, SITE_URL } from '../../config.js';
+
+export function getStaticPaths() {
+  return maps.map((map) => ({ params: { id: map.id }, props: { map } }));
+}
+
+const { map } = Astro.props;
+const year = mapYear(map);
+const states = mapStates(map);
+const related = relatedMaps(map, maps, 8);
+const metaDescription = truncate(map.description, 158);
+const canonical = `${SITE_URL}/map/${map.id}/`;
+const heroImage = displayImage(map, 1800);
+const repository = sourceLabel(map);
+const repositoryUrl = SOURCE_HOME[map.source] || SOURCE_HOME.loc;
+
+const viewAction =
+  map.source === 'loc'
+    ? 'View / download at the Library of Congress'
+    : map.source === 'commons'
+      ? 'View file on Wikimedia Commons'
+      : 'View item on Internet Archive';
+
+const rightsNote =
+  map.source === 'loc'
+    ? 'Rights vary by item · consult the LOC record for terms.'
+    : map.source === 'commons'
+      ? 'Free license per file · see the Commons file page for terms.'
+      : 'Rights vary by item · see the Archive item page for terms.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  '@id': canonical,
+  name: map.title,
+  headline: map.title,
+  description: map.description,
+  image: [map.thumbUrl, map.fullImageUrl],
+  url: canonical,
+  datePublished: year === 'Undated' ? undefined : year,
+  temporalCoverage: '1861/1865',
+  spatialCoverage: map.location,
+  about: map.theater_or_campaign,
+  isPartOf: { '@type': 'CollectionPage', name: SITE_NAME, url: `${SITE_URL}/` },
+  provider: { '@type': 'Organization', name: repository, url: repositoryUrl },
+  sameAs: map.locSourceUrl,
+};
+---
+
+<BaseLayout
+  title={`${truncate(map.title, 64)} · ${year}`}
+  description={metaDescription}
+  image={pinImage(map)}
+  type="article"
+  schema={schema}
+>
+  <article class="map-detail">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Archive index</a>
+        <span aria-hidden="true">/</span>
+        <span>{map.theater_or_campaign}</span>
+        <span aria-hidden="true">/</span>
+        <span class="breadcrumb__current">{map.id}</span>
+      </nav>
+
+      <header class="map-detail__head">
+        <p class="eyebrow">{map.date} · {map.theater_or_campaign}</p>
+        <h1>{map.title}</h1>
+        <p class="map-detail__place">{map.location}</p>
+      </header>
+
+      <div class="map-detail__grid">
+        <figure class="map-figure">
+          <a href={map.fullImageUrl} target="_blank" rel="noopener" aria-label="Open full-resolution image">
+            <img
+              src={heroImage}
+              alt={`Civil War military map: ${map.title}`}
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              data-fallback={fallbackImage(map)}
+            />
+          </a>
+          <figcaption>
+            <span>{repository}</span>
+            <span class="map-figure__id">{map.id}</span>
+          </figcaption>
+        </figure>
+
+        <aside class="map-aside">
+          <div class="map-actions">
+            <a class="btn" href={map.locSourceUrl} target="_blank" rel="noopener">
+              {viewAction} <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn btn--ghost" href={map.fullImageUrl} target="_blank" rel="noopener">
+              Full-resolution image <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <dl class="record">
+            <div class="record__row">
+              <dt>Date</dt>
+              <dd>{map.date}</dd>
+            </div>
+            <div class="record__row">
+              <dt>Place</dt>
+              <dd>{map.location}</dd>
+            </div>
+            <div class="record__row">
+              <dt>Campaign / theater</dt>
+              <dd>{map.theater_or_campaign}</dd>
+            </div>
+            {states.length > 0 && (
+              <div class="record__row">
+                <dt>State index</dt>
+                <dd>{states.join(', ')}</dd>
+              </div>
+            )}
+            <div class="record__row">
+              <dt>Repository</dt>
+              <dd>
+                <a href={repositoryUrl} rel="noopener">{repository}</a>
+              </dd>
+            </div>
+            <div class="record__row">
+              <dt>Reference</dt>
+              <dd class="record__mono">{map.id}</dd>
+            </div>
+            <div class="record__row">
+              <dt>Rights</dt>
+              <dd>{rightsNote}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <section class="map-note" aria-labelledby="map-note-heading">
+        <h2 id="map-note-heading">Historical note</h2>
+        <p>{map.description}</p>
+        <p class="map-note__source">
+          Original record:
+          <a href={map.locSourceUrl} rel="noopener">{map.locSourceUrl}</a>
+        </p>
+      </section>
+
+      {related.length > 0 && (
+        <section class="related" aria-labelledby="related-heading">
+          <div class="related__head">
+            <div>
+              <p class="eyebrow">Same theatre / shared ground</p>
+              <h2 id="related-heading">Related Civil War Maps</h2>
+            </div>
+            <a class="text-link" href="/">Back to the full index <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="map-grid map-grid--related">
+            {related.map((item, index) => <MapCard map={item} index={index + 1} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>

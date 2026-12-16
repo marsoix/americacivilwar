@@ -1,0 +1,40 @@
+---
+import { mapStates, mapYear, sizedImage, fallbackImage } from '../lib/maps.js';
+
+const { map, index, eager = false } = Astro.props;
+const states = mapStates(map);
+const year = mapYear(map);
+const thumbnail = sizedImage(map.thumbUrl, 600);
+---
+
+<article
+  class="map-card"
+  data-order={index || 0}
+  data-title={map.title.toLowerCase()}
+  data-year={year}
+  data-campaign={map.theater_or_campaign}
+  data-states={states.join('|')}
+>
+  <a class="map-card__media" href={`/map/${map.id}/`}>
+    <img
+      src={thumbnail}
+      alt={`Civil War military map: ${map.title}`}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      referrerpolicy="no-referrer"
+      data-fallback={fallbackImage(map)}
+    />
+    {index && <span class="map-card__folio">{String(index).padStart(4, '0')}</span>}
+  </a>
+  <div class="map-card__body">
+    <p class="map-card__kicker">
+      <span>{map.date}</span>
+      <span aria-hidden="true">·</span>
+      <span>{map.theater_or_campaign}</span>
+    </p>
+    <h3 class="map-card__title">
+      <a href={`/map/${map.id}/`}>{map.title}</a>
+    </h3>
+    <p class="map-card__location">{map.location}</p>
+  </div>
+</article>

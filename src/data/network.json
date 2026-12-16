@@ -1,0 +1,63 @@
+{
+  "hub": {
+    "name": "Vintage Maps Archive",
+    "url": "https://vintagemaps.pages.dev",
+    "tagline": "A growing network of specialist archives for historical military cartography."
+  },
+  "sites": [
+    {
+      "name": "Civil War Military Maps",
+      "period": "1861-1865",
+      "url": "https://civil-war-military-maps.pages.dev",
+      "status": "live"
+    },
+    {
+      "name": "Revolutionary War Maps",
+      "period": "1775-1783",
+      "url": "https://revolutionary-war-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "War of 1812 Maps",
+      "period": "1812-1815",
+      "url": "https://war-of-1812-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "Mexican-American War Maps",
+      "period": "1846-1848",
+      "url": "https://mexican-american-war-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "Spanish-American War Maps",
+      "period": "1898",
+      "url": "https://spanish-american-war-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "World War I Maps",
+      "period": "1914-1918",
+      "url": "https://wwi-military-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "World War II Maps",
+      "period": "1939-1945",
+      "url": "https://wwii-military-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "Korean War Maps",
+      "period": "1950-1953",
+      "url": "https://korean-war-maps.pages.dev",
+      "status": "planned"
+    },
+    {
+      "name": "Vietnam War Maps",
+      "period": "1955-1975",
+      "url": "https://vietnam-war-maps.pages.dev",
+      "status": "planned"
+    }
+  ]
+}

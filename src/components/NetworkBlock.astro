@@ -1,0 +1,36 @@
+---
+import network from '../data/network.json';
+import { SITE_URL } from '../config.js';
+
+const isCurrent = (site) => site.url === SITE_URL;
+---
+
+<section class="network-block" aria-labelledby="network-heading">
+  <div class="network-block__intro">
+    <p class="eyebrow">The wider collection</p>
+    <h2 id="network-heading">Vintage Maps Network</h2>
+    <p class="network-block__lede">{network.hub.tagline}</p>
+    <a class="text-link" href={network.hub.url} rel="noopener">
+      Visit the central archive <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <ul class="network-list">
+    {network.sites.map((site) => (
+      <li class:list={['network-list__item', { 'is-current': isCurrent(site) }]}>
+        {site.status === 'live' ? (
+          <a href={site.url} rel="noopener">
+            <span class="network-list__name">{site.name}</span>
+            <span class="network-list__period">{site.period}</span>
+          </a>
+        ) : (
+          <span class="network-list__planned">
+            <span class="network-list__name">{site.name}</span>
+            <span class="network-list__period">{site.period} · Forthcoming</span>
+          </span>
+        )}
+        {isCurrent(site) && <span class="network-list__here">You are here</span>}
+      </li>
+    ))}
+  </ul>
+</section>

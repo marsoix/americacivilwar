@@ -1,0 +1,21 @@
+{
+  "name": "civil-war-military-maps-archive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A static Astro archive of Civil War military maps digitized by the Library of Congress.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "ingest": "node scripts/fetch-maps.js",
+    "pinterest": "node scripts/export-pinterest.js"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

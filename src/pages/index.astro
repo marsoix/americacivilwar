@@ -1,0 +1,289 @@
+---
+import maps from '../data/maps.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MapCard from '../components/MapCard.astro';
+import { mapStates, mapYear, formatNumber } from '../lib/maps.js';
+import { SITE_NAME, SITE_DESCRIPTION, SITE_URL } from '../config.js';
+
+const years = [...new Set(maps.map(mapYear))].sort((a, b) => {
+  if (a === 'Undated') return 1;
+  if (b === 'Undated') return -1;
+  return Number(a) - Number(b);
+});
+const campaigns = [...new Set(maps.map((map) => map.theater_or_campaign))].sort((a, b) =>
+  a.localeCompare(b),
+);
+const states = [...new Set(maps.flatMap(mapStates))].sort((a, b) => a.localeCompare(b));
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: `${SITE_URL}/`,
+  isPartOf: { '@type': 'WebSite', name: 'Vintage Maps Network', url: 'https://vintagemaps.pages.dev' },
+  about: {
+    '@type': 'Thing',
+    name: 'American Civil War military maps',
+    description: 'Military cartography of the American Civil War, 1861-1865.',
+  },
+  numberOfItems: maps.length,
+  provider: { '@type': 'Organization', name: 'Library of Congress', url: 'https://www.loc.gov/' },
+};
+---
+
+<BaseLayout title={SITE_NAME} description={SITE_DESCRIPTION} schema={schema}>
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Military cartography · 1861–1865</p>
+        <h1>Civil War<br />Military Maps<br /><em>Archive</em></h1>
+        <p class="hero__lede">
+          A field archive of Union and Confederate battle maps, campaign atlases, and reconnaissance
+          sketches, drawn from the open collections of the Library of Congress, Wikimedia Commons,
+          and the Internet Archive and arranged for researchers, students, and collectors of
+          military history.
+        </p>
+        <dl class="hero__stats">
+          <div>
+            <dt>Maps catalogued</dt>
+            <dd>{formatNumber(maps.length)}</dd>
+          </div>
+          <div>
+            <dt>Theaters &amp; campaigns</dt>
+            <dd>{formatNumber(campaigns.length)}</dd>
+          </div>
+          <div>
+            <dt>States &amp; districts</dt>
+            <dd>{formatNumber(states.length)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="hero__plate" aria-hidden="true">
+        <div class="plate">
+          <span class="plate__corner plate__corner--tl">N</span>
+          <span class="plate__corner plate__corner--tr">39° 48′</span>
+          <span class="plate__corner plate__corner--bl">W</span>
+          <span class="plate__corner plate__corner--br">77° 02′</span>
+          <div class="plate__rose"><span>✦</span></div>
+          <div class="plate__caption">
+            <span>War Department</span>
+            <span>Topographical Office</span>
+            <span>Washington, D.C.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="archive" id="archive">
+    <div class="wrap">
+      <div class="archive__head">
+        <div>
+          <p class="eyebrow">The collection</p>
+          <h2>Browse the archive</h2>
+        </div>
+        <p class="archive__note">
+          Every record links to its original item at the Library of Congress. Images load directly
+          from loc.gov; nothing is re-hosted here.
+        </p>
+      </div>
+
+      <form class="filters" id="archive-filters" role="search">
+        <label class="field field--search">
+          <span class="field__label">Search the index</span>
+          <input
+            id="filter-query"
+            type="search"
+            placeholder="Battle, place, campaign, or map title…"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="field">
+          <span class="field__label">Year</span>
+          <select id="filter-year">
+            <option value="">All years</option>
+            {years.map((year) => <option value={year}>{year}</option>)}
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Campaign / theater</span>
+          <select id="filter-campaign">
+            <option value="">All campaigns</option>
+            {campaigns.map((campaign) => <option value={campaign}>{campaign}</option>)}
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">State</span>
+          <select id="filter-state">
+            <option value="">All states</option>
+            {states.map((state) => <option value={state}>{state}</option>)}
+          </select>
+        </label>
+
+        <button class="btn btn--ghost" type="button" id="filter-reset">Reset</button>
+      </form>
+
+      <div class="archive__meta">
+        <p class="result-count" id="result-count" aria-live="polite">
+          {formatNumber(maps.length)} maps
+        </p>
+        <label class="sort">
+          <span>Sort</span>
+          <select id="sort-order">
+            <option value="archive">Archive order</option>
+            <option value="date">Date</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="map-grid" id="map-grid">
+        {maps.map((map, index) => <MapCard map={map} index={index + 1} />)}
+      </div>
+
+      <p class="empty-state" id="empty-state" hidden>
+        No maps match those filters. <button type="button" class="text-button" id="empty-reset">Clear all filters</button>
+      </p>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap about__inner">
+      <div class="about__title">
+        <p class="eyebrow">About the archive</p>
+        <h2>A working file of the war, drawn by the people who fought it.</h2>
+      </div>
+      <div class="about__body">
+        <p>
+          Civil War military mapping combined pre-war state surveys with hurried field sketches,
+          telegraph reports, and captured Confederate maps. Engineers on both sides traced roads,
+          rivers, rail lines, earthworks, and fields of fire; the resulting sheets were used for
+          manoeuvre, artillery placement, and after-action reports.
+        </p>
+        <p>
+          This index gathers digitized items from the Library of Congress Geography and Map Division,
+          Wikimedia Commons, and the Internet Archive — including the David Rumsey map collection —
+          and adds a short research description to each entry. Every record points back to the
+          original repository page for full-resolution download and rights information.
+        </p>
+        <p class="about__source">
+          <span class="eyebrow">Primary sources</span>
+          <a href="https://www.loc.gov/maps/" rel="noopener">Library of Congress</a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://archive.org/" rel="noopener">Internet Archive</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const grid = document.getElementById('map-grid');
+  const cards = grid ? Array.from(grid.querySelectorAll('.map-card')) : [];
+
+  // Build the search haystack in memory once instead of shipping it in the HTML.
+  for (const card of cards) {
+    const title = card.querySelector('.map-card__title')?.textContent || '';
+    const location = card.querySelector('.map-card__location')?.textContent || '';
+    card.dataset.search = `${title} ${location} ${card.dataset.campaign || ''} ${card.dataset.year || ''}`.toLowerCase();
+  }
+
+  const form = document.getElementById('archive-filters');
+  const query = document.getElementById('filter-query');
+  const year = document.getElementById('filter-year');
+  const campaign = document.getElementById('filter-campaign');
+  const state = document.getElementById('filter-state');
+  const sort = document.getElementById('sort-order');
+  const count = document.getElementById('result-count');
+  const empty = document.getElementById('empty-state');
+  const reset = document.getElementById('filter-reset');
+  const emptyReset = document.getElementById('empty-reset');
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('q')) query.value = params.get('q');
+  if (params.get('year')) year.value = params.get('year');
+  if (params.get('campaign')) campaign.value = params.get('campaign');
+  if (params.get('state')) state.value = params.get('state');
+  if (params.get('sort')) sort.value = params.get('sort');
+
+  function matches(card) {
+    const term = query.value.trim().toLowerCase();
+    if (term && !card.dataset.search.includes(term)) return false;
+    if (year.value && card.dataset.year !== year.value) return false;
+    if (campaign.value && card.dataset.campaign !== campaign.value) return false;
+    if (state.value && !card.dataset.states.split('|').includes(state.value)) return false;
+    return true;
+  }
+
+  function syncUrl() {
+    const next = new URLSearchParams();
+    if (query.value.trim()) next.set('q', query.value.trim());
+    if (year.value) next.set('year', year.value);
+    if (campaign.value) next.set('campaign', campaign.value);
+    if (state.value) next.set('state', state.value);
+    if (sort.value !== 'archive') next.set('sort', sort.value);
+    const suffix = next.toString() ? `?${next.toString()}` : '';
+    window.history.replaceState(null, '', `${window.location.pathname}${suffix}${window.location.hash}`);
+  }
+
+  function apply() {
+    let visible = 0;
+    for (const card of cards) {
+      const ok = matches(card);
+      card.hidden = !ok;
+      if (ok) visible += 1;
+    }
+    count.textContent = `${visible.toLocaleString('en-US')} map${visible === 1 ? '' : 's'}`;
+    empty.hidden = visible !== 0;
+    syncUrl();
+  }
+
+  function sortCards() {
+    const mode = sort.value;
+    const sorted = [...cards].sort((a, b) => {
+      if (mode === 'title') return a.dataset.title.localeCompare(b.dataset.title);
+      if (mode === 'date') {
+        const ay = a.dataset.year === 'Undated' ? '9999' : a.dataset.year;
+        const by = b.dataset.year === 'Undated' ? '9999' : b.dataset.year;
+        return ay.localeCompare(by) || a.dataset.title.localeCompare(b.dataset.title);
+      }
+      return Number(a.dataset.order) - Number(b.dataset.order);
+    });
+    const fragment = document.createDocumentFragment();
+    for (const card of sorted) fragment.appendChild(card);
+    grid.appendChild(fragment);
+  }
+
+  function clearAll() {
+    query.value = '';
+    year.value = '';
+    campaign.value = '';
+    state.value = '';
+    sort.value = 'archive';
+    sortCards();
+    apply();
+    query.focus();
+  }
+
+  for (const control of [query, year, campaign, state]) {
+    control.addEventListener('input', apply);
+    control.addEventListener('change', apply);
+  }
+  sort.addEventListener('change', () => {
+    sortCards();
+    apply();
+  });
+  reset.addEventListener('click', clearAll);
+  emptyReset.addEventListener('click', clearAll);
+  form.addEventListener('submit', (event) => event.preventDefault());
+
+  sortCards();
+  apply();
+</script>

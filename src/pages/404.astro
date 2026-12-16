@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="The requested map could not be found in the Civil War Military Maps Archive."
+  noindex={true}
+>
+  <section class="notfound">
+    <div class="wrap">
+      <p class="notfound__code">404</p>
+      <h1>This sheet is missing from the file.</h1>
+      <p>
+        The map you requested is not in the archive index. It may have been renamed, or the link may
+        be incomplete. Return to the index to search the collection by year, campaign, or state.
+      </p>
+      <a class="btn" href="/">Back to the archive index</a>
+    </div>
+  </section>
+</BaseLayout>

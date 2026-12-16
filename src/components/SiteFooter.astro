@@ -1,0 +1,30 @@
+---
+import NetworkBlock from './NetworkBlock.astro';
+import { SITE_NAME } from '../config.js';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <NetworkBlock />
+
+    <div class="footer-base">
+      <div class="footer-base__brand">
+        <p class="footer-base__name">{SITE_NAME}</p>
+        <p class="footer-base__note">
+          Source material: the Library of Congress, Wikimedia Commons, and the Internet Archive.
+          Maps load directly from each repository; rights vary by item, so consult the source record.
+        </p>
+      </div>
+      <div class="footer-base__meta">
+        <p>Compiled by the Vintage Maps Network · {year}</p>
+        <p>
+          <a href="https://www.loc.gov/maps/" rel="noopener">loc.gov/maps</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/sitemap.xml">Sitemap</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
